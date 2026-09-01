@@ -8,7 +8,7 @@ export default function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="relative w-full bg-[#050505] text-white py-16 sm:py-24 md:py-28 border-t border-white/5 z-20 overflow-hidden select-none flex flex-col items-center justify-center"
+      className="relative w-full bg-[#050505] text-white py-20 sm:py-28 md:py-36 border-t border-white/10 z-20 overflow-hidden select-none flex flex-col items-center justify-center"
     >
 
       {/* Centered Ambient Background Lighting */}

@@ -57,7 +57,7 @@ export default function Home() {
           {!isLoading && <DockNavbar />}
 
           {/* Main Cinematic Sections */}
-          <main className="flex-1 w-full flex flex-col">
+          <main className="flex-1 w-full flex flex-col gap-12 sm:gap-20 md:gap-28">
             <Hero />
             <ScrollingStatement />
             <Services />
