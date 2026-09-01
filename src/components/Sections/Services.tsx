@@ -8,7 +8,7 @@ export default function Services() {
   return (
     <section
       id="services"
-      className="relative w-full bg-[#050505] text-white pt-16 sm:pt-24 md:pt-28 pb-24 sm:pb-32 md:pb-40 overflow-hidden border-t border-white/5 z-20 select-none flex flex-col items-center justify-center"
+      className="relative w-full bg-[#050505] text-white pt-24 sm:pt-36 md:pt-44 pb-28 sm:pb-40 md:pb-48 overflow-hidden border-t border-white/10 z-20 select-none flex flex-col items-center justify-center my-8 sm:my-16"
     >
 
 

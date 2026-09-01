@@ -84,11 +84,10 @@ export default function Navbar() {
               <Image
                 src={getAssetPath("/logo.png")}
                 alt="ProSmack Logo"
-                width={140}
-                height={32}
+                width={120}
+                height={26}
                 priority
-                className="h-7 sm:h-8 w-auto object-contain transition-transform duration-300 hover:scale-105 active:scale-95"
-                style={{ width: 'auto', height: 'auto' }}
+                className="h-5 sm:h-6 md:h-6.5 w-auto object-contain transition-transform duration-300 hover:scale-105 active:scale-95"
               />
             </a>
           </Magnetic>

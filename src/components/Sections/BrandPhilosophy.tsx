@@ -3,14 +3,25 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { getAssetPath } from '@/lib/utils';
 
-const philosophyWords = [
-  { text: 'Influence', top: '10%', left: '4%', speed: 1.2 },
-  { text: 'Authority', top: '24%', left: '52%', speed: 0.8 },
-  { text: 'Vision', top: '76%', left: '4%', speed: 1.5 },
-  { text: 'Growth', top: '70%', left: '54%', speed: 1.0 },
-  { text: 'Recognition', top: '44%', left: '2%', speed: 1.3 },
+// Original positions for mobile floating text
+const mobilePhilosophyWords = [
+  { text: 'Influence', top: '10%', left: '2%' },
+  { text: 'Authority', top: '25%', left: '58%' },
+  { text: 'Vision', top: '75%', left: '2%' },
+  { text: 'Growth', top: '70%', left: '56%' },
+  { text: 'Recognition', top: '42%', left: '0%' },
+];
+
+// PC Desktop positions for sleek floating glass pills
+const pcPhilosophyWords = [
+  { text: 'Influence', positionClass: 'top-6 -left-6 md:-left-10' },
+  { text: 'Authority', positionClass: 'top-16 -right-6 md:-right-10' },
+  { text: 'Vision', positionClass: 'bottom-10 -left-6 md:-left-8' },
+  { text: 'Growth', positionClass: 'bottom-14 -right-6 md:-right-8' },
+  { text: 'Recognition', positionClass: 'top-1/2 -left-12 md:-left-16 -translate-y-1/2' },
 ];
 
 export default function BrandPhilosophy() {
@@ -22,10 +33,13 @@ export default function BrandPhilosophy() {
     const container = containerRef.current;
     if (!container) return;
 
+    const isHoverable = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+    if (!isHoverable) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       const { clientX, clientY } = e;
 
-      // 1. Interactive Word Push Physics
+      // Interactive Word Push Physics (Desktop)
       wordsRef.current.forEach((wordEl) => {
         if (!wordEl) return;
 
@@ -40,8 +54,8 @@ export default function BrandPhilosophy() {
         const threshold = 160;
         if (distance < threshold) {
           const power = (threshold - distance) / threshold;
-          const pushX = (diffX / distance) * power * 50;
-          const pushY = (diffY / distance) * power * 50;
+          const pushX = (diffX / distance) * power * 45;
+          const pushY = (diffY / distance) * power * 45;
 
           gsap.to(wordEl, {
             x: pushX,
@@ -65,7 +79,7 @@ export default function BrandPhilosophy() {
         }
       });
 
-      // 2. Parallax effect on Portrait Image
+      // Parallax effect on Portrait Image
       if (portraitContainerRef.current) {
         const moveX = (clientX - window.innerWidth / 2) * 0.015;
         const moveY = (clientY - window.innerHeight / 2) * 0.015;
@@ -87,41 +101,45 @@ export default function BrandPhilosophy() {
     <section
       ref={containerRef}
       id="philosophy"
-      className="relative w-full bg-background py-10 sm:py-16 md:py-24 flex flex-col justify-center items-center overflow-hidden border-t border-foreground/10"
+      className="relative w-full bg-background py-16 sm:py-24 md:py-32 flex flex-col justify-center items-center overflow-hidden border-t border-foreground/10"
     >
-      {/* Glow decorative background */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/3 rounded-full blur-[160px] -z-10" />
+      {/* Ambient decorative background glow */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[160px] -z-10" />
 
-      <div className="max-w-7xl mx-auto w-full px-6 sm:px-8 md:px-16 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center z-10">
+      <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 md:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-center z-10">
         
-        {/* Left Side: Portrait & floating words canvas */}
-        <div className="lg:col-span-6 flex items-center justify-center w-full">
-          <div className="relative w-full max-w-[260px] sm:max-w-[320px] md:max-w-[380px] aspect-[3/4] flex items-center justify-center select-none">
+        {/* Left Side: Portrait & Floating Words Canvas */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+          className="lg:col-span-6 flex flex-col items-center justify-center w-full"
+        >
+          <div className="relative w-full max-w-[280px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px] aspect-[3/4] flex items-center justify-center select-none">
             
-            {/* Portrait Image Container */}
+            {/* Portrait Image Card */}
             <div
               ref={portraitContainerRef}
-              className="relative w-[68%] aspect-[2/3] rounded-2xl overflow-hidden border border-foreground/10 shadow-2xl transform-gpu"
+              className="relative w-[68%] aspect-[2/3] rounded-2xl overflow-hidden border border-foreground/15 shadow-[0_25px_60px_rgba(0,0,0,0.5)] transform-gpu z-10"
             >
               <Image
                 src={getAssetPath("/philosophy_portrait.jpg")}
                 alt="Brand Philosophy Portrait"
                 fill
-                className="object-cover"
+                className="object-cover transition-transform duration-700 hover:scale-105"
                 sizes="(max-width: 768px) 80vw, 35vw"
+                priority
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
             </div>
 
-            {/* Interactive Floating Words */}
-            {philosophyWords.map((word, index) => (
+            {/* Original Mobile Floating Text (< 1024px) */}
+            {mobilePhilosophyWords.map((word) => (
               <div
                 key={word.text}
-                ref={(el) => {
-                  if (el) wordsRef.current[index] = el;
-                }}
-                className="absolute font-satoshi font-black text-xs xs:text-sm sm:text-base md:text-xl lg:text-2xl uppercase tracking-tight text-foreground bg-background/40 backdrop-blur-md px-2.5 py-1 rounded-full border border-foreground/10 cursor-default select-none shadow-lg transform-gpu z-20 whitespace-nowrap"
+                className="lg:hidden absolute font-satoshi font-black text-base sm:text-xl uppercase tracking-tighter text-foreground select-none z-20 whitespace-nowrap drop-shadow-md"
                 style={{
                   top: word.top,
                   left: word.left,
@@ -131,13 +149,32 @@ export default function BrandPhilosophy() {
               </div>
             ))}
 
+            {/* PC Desktop Floating Glass Pills (>= 1024px) */}
+            {pcPhilosophyWords.map((word, index) => (
+              <div
+                key={word.text}
+                ref={(el) => {
+                  if (el) wordsRef.current[index] = el;
+                }}
+                className={`hidden lg:block absolute font-satoshi font-black text-sm lg:text-base uppercase tracking-tight text-foreground bg-surface/90 backdrop-blur-xl px-4 py-2 rounded-full border border-foreground/15 cursor-default select-none shadow-xl transform-gpu z-20 whitespace-nowrap ${word.positionClass}`}
+              >
+                {word.text}
+              </div>
+            ))}
+
           </div>
-        </div>
+        </motion.div>
 
         {/* Right Side: Philosophy Statement */}
-        <div className="lg:col-span-6 flex flex-col items-start justify-center gap-4 sm:gap-5 text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-foreground/10 bg-foreground/[0.03]">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
+          className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left justify-center gap-4 sm:gap-6"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-foreground/10 bg-foreground/[0.03]">
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
             <span className="text-accent font-satoshi text-xs tracking-[0.25em] uppercase font-bold">
               Our Belief
             </span>
@@ -148,7 +185,7 @@ export default function BrandPhilosophy() {
             <span className="text-accent">New Currency.</span>
           </h2>
 
-          <div className="w-16 h-[2.5px] bg-accent" />
+          <div className="w-16 h-[2.5px] bg-accent my-1" />
 
           <p className="text-secondary text-sm sm:text-base md:text-lg leading-relaxed max-w-xl font-normal">
             In an over-saturated digital landscape, noise is abundant but attention is scarce. We don&apos;t just build websites, design brands, or publish content. We build systems that capture attention, validate authority, and scale influence. 
@@ -157,9 +194,10 @@ export default function BrandPhilosophy() {
           <p className="text-secondary/90 text-xs sm:text-sm md:text-base leading-relaxed max-w-xl font-medium">
             If your brand isn&apos;t commanding attention, you are invisible. We redefine branding from a passive identity to an active force of market gravity.
           </p>
-        </div>
+        </motion.div>
 
       </div>
     </section>
   );
 }
+

@@ -101,20 +101,20 @@ export default function Contact() {
             </span>
             <Magnetic range={25}>
               <a
-                href="tel:+15550199239"
+                href="tel:+918778908047"
                 className="font-satoshi text-base font-bold text-foreground underline decoration-accent underline-offset-4 hover:text-accent transition-colors duration-300 py-1"
               >
-                +1 (555) 019 9239
+                +91 87789 08047
               </a>
             </Magnetic>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-2">
             <span className="text-xs tracking-widest uppercase font-mono font-semibold text-secondary">
-              Studio Location
+              Company
             </span>
             <span className="font-satoshi text-base font-bold text-foreground py-1">
-              New York City / Remote
+              Ashok Nagar - Chennai
             </span>
           </div>
         </div>

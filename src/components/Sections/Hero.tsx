@@ -16,28 +16,30 @@ export default function Hero() {
     const headline = headlineRef.current;
     if (!headline) return;
 
-    // We split lines/characters manually for Awwwards-style staggered blur-reveal
+    // We split lines/characters manually for Awwwards-style staggered reveal
     const lines = headline.querySelectorAll('.hero-line');
-    gsap.set(lines, { opacity: 0, y: 100, filter: 'blur(15px)', scaleY: 1.5 });
+    gsap.set(lines, { opacity: 0, y: 50, scaleY: 1.2 });
     
     gsap.to(lines, {
       opacity: 1,
       y: 0,
-      filter: 'blur(0px)',
       scaleY: 1,
-      duration: 1.6,
-      stagger: 0.25,
+      duration: 1.2,
+      stagger: 0.2,
       ease: 'power4.out',
-      delay: 0.8, // Wait for loader upward wipe to start
+      delay: 0.3,
     });
 
     // 2. Animate Scroll Indicator
     gsap.fromTo(scrollIndicatorRef.current,
       { opacity: 0 },
-      { opacity: 1, duration: 1.5, delay: 2.2 }
+      { opacity: 1, duration: 1.2, delay: 1.2 }
     );
 
-    // 3. Mouse Parallax for Background outlined typography
+    // 3. Mouse Parallax for Background outlined typography (desktop hover devices only)
+    const isHoverable = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+    if (!isHoverable) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       const { clientX, clientY } = e;
       const moveX = (clientX - window.innerWidth / 2) * -0.04;

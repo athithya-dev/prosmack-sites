@@ -55,27 +55,25 @@ export default function ScrollingStatement() {
         const textEl = wordEl.querySelector('.statement-desc');
 
         if (index > 0) {
-          gsap.set(letters, { opacity: 0, scale: 0.5, filter: 'blur(20px)', y: 80 });
-          gsap.set(textEl, { opacity: 0, y: 30, filter: 'blur(5px)' });
+          gsap.set(letters, { opacity: 0, scale: 0.6, y: 60 });
+          gsap.set(textEl, { opacity: 0, y: 25 });
         } else {
-          gsap.set(letters, { opacity: 1, scale: 1, filter: 'blur(0px)', y: 0 });
-          gsap.set(textEl, { opacity: 0.8, y: 0, filter: 'blur(0px)' });
+          gsap.set(letters, { opacity: 1, scale: 1, y: 0 });
+          gsap.set(textEl, { opacity: 0.8, y: 0 });
         }
 
         if (index < statements.length - 1) {
           tl.to(letters, {
             opacity: 0,
-            scale: 1.4,
-            filter: 'blur(12px)',
-            y: -80,
-            stagger: { amount: 0.18, from: 'center' },
+            scale: 1.25,
+            y: -60,
+            stagger: { amount: 0.15, from: 'center' },
             ease: 'power2.inOut',
           }, `word-${index}`)
           .to(textEl, {
             opacity: 0,
-            y: -25,
-            filter: 'blur(4px)',
-            duration: 0.5,
+            y: -20,
+            duration: 0.45,
             ease: 'power2.inOut',
           }, `word-${index}`);
 
@@ -87,18 +85,16 @@ export default function ScrollingStatement() {
             tl.to(nextLetters, {
               opacity: 1,
               scale: 1,
-              filter: 'blur(0px)',
               y: 0,
-              stagger: { amount: 0.2, from: 'center' },
+              stagger: { amount: 0.18, from: 'center' },
               ease: 'power3.out',
-            }, `word-${index}+=0.3`)
+            }, `word-${index}+=0.25`)
             .to(nextTextEl, {
               opacity: 0.8,
               y: 0,
-              filter: 'blur(0px)',
-              duration: 0.6,
+              duration: 0.5,
               ease: 'power3.out',
-            }, `word-${index}+=0.5`);
+            }, `word-${index}+=0.4`);
           }
         }
       });

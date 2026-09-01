@@ -73,13 +73,76 @@ export default function HorizontalExperience() {
   }, []);
 
   return (
-
     <section
       ref={containerRef}
-      className="hidden lg:block relative w-full bg-background overflow-hidden border-t border-foreground/10"
+      id="experience"
+      className="relative w-full bg-background overflow-hidden border-t border-foreground/10"
     >
-      {/* ── DESKTOP VIEW (Pinned Horizontal Canvas) ─────────────────── */}
-      <div className="w-full">
+      {/* ── MOBILE / TABLET VIEW (< 1024px) ─────────────────────────── */}
+      <div className="lg:hidden w-full py-16 sm:py-24 px-5 sm:px-8 flex flex-col items-center">
+        {/* Section Header */}
+        <div className="flex flex-col items-center text-center mb-10 max-w-xl px-2">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 mb-4">
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="text-xs font-mono font-bold tracking-[0.2em] text-accent uppercase">
+              Core Capabilities
+            </span>
+          </div>
+          <h2 className="text-3xl xs:text-4xl sm:text-5xl font-black font-satoshi uppercase tracking-tight text-foreground leading-tight text-center">
+            Strategic Brand <br />
+            <span className="text-accent">Experience</span>
+          </h2>
+        </div>
+
+        {/* Stacked Mobile Experience Cards with Generous Centered Spacing */}
+        <div className="w-full max-w-lg flex flex-col gap-7 sm:gap-8">
+          {slides.map((slide) => (
+            <div
+              key={slide.num}
+              className="relative w-full rounded-3xl border border-white/10 bg-surface/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col items-center text-center gap-4 shadow-2xl overflow-hidden"
+            >
+              {/* Subtle background number watermark */}
+              <div className="absolute top-2 right-4 text-7xl font-black text-outline opacity-10 pointer-events-none select-none">
+                {slide.num}
+              </div>
+
+              {/* Header Badge */}
+              <div className="flex items-center justify-center w-full z-10">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent font-mono text-xs font-bold tracking-widest uppercase">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                  <span>EXPERIENCE — {slide.num}</span>
+                </div>
+              </div>
+
+              {/* Title */}
+              <h3 className="font-satoshi font-black text-2xl sm:text-3xl text-foreground uppercase tracking-tight leading-tight text-center z-10">
+                {slide.title}
+              </h3>
+
+              {/* Subtag Badges */}
+              <div className="flex flex-wrap items-center justify-center gap-2 z-10">
+                {slide.tag.split(' / ').map((subtag) => (
+                  <span
+                    key={subtag}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-wider text-secondary uppercase bg-foreground/[0.06] px-3 py-1 rounded-full border border-white/10"
+                  >
+                    <span className="w-1 h-1 rounded-full bg-accent/80" />
+                    {subtag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Description */}
+              <p className="text-secondary text-sm sm:text-base font-normal leading-relaxed text-center z-10 text-foreground/80">
+                {slide.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── DESKTOP VIEW (Pinned Horizontal Canvas >= 1024px) ────────── */}
+      <div className="hidden lg:block w-full">
         <div
           ref={scrollSectionRef}
           className="flex h-screen w-[500vw] transform-gpu will-change-transform"
@@ -140,4 +203,5 @@ export default function HorizontalExperience() {
     </section>
   );
 }
+
 

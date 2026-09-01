@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   ...(isGithubActions && !isVercel ? { output: "export", trailingSlash: true } : {}),
   basePath: basePath || undefined,
   images: {
-    unoptimized: isGithubActions && !isVercel,
+    unoptimized: true,
   },
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,

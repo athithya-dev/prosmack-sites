@@ -35,7 +35,7 @@ export default function FeaturedWork() {
   return (
     <section
       id="featured-work"
-      className="relative w-full bg-[#050505] text-white pt-24 sm:pt-32 md:pt-40 pb-16 sm:pb-24 md:py-28 overflow-hidden border-t border-white/10 z-20 select-none flex flex-col items-center justify-center"
+      className="relative w-full bg-[#050505] text-white py-24 sm:py-36 md:py-44 overflow-hidden border-t border-white/10 z-20 select-none flex flex-col items-center justify-center my-8 sm:my-16"
     >
 
 

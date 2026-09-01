@@ -14,34 +14,35 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   useEffect(() => {
     const isTouch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
+    // On touch devices, native mobile touch momentum scrolling provides 120Hz smooth scrolling
+    if (isTouch) {
+      ScrollTrigger.config({ ignoreMobileResize: true });
+      return;
+    }
+
     const lenis = new Lenis({
-      duration: isTouch ? 0.9 : 1.1,
+      duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1.0,
-      touchMultiplier: 1.2,
-      syncTouch: false,
       autoResize: true,
     });
-
 
     lenisRef.current = lenis;
 
     // Bind Lenis scroll to ScrollTrigger updates
-    lenis.on('scroll', () => {
-      ScrollTrigger.update();
-    });
+    lenis.on('scroll', ScrollTrigger.update);
 
-    // Run Lenis inside GSAP's animation ticker
+    // Run Lenis using high-precision performance time
     const updateTicker = (time: number) => {
       lenis.raf(time * 1000);
     };
-    
+
     gsap.ticker.add(updateTicker);
-    // Use responsive lag smoothing to prevent stutter on mobile frame drops
-    gsap.ticker.lagSmoothing(500, 33);
+    // Disable lag smoothing threshold so GSAP never pauses or delays frame interpolation during scroll
+    gsap.ticker.lagSmoothing(0);
 
     // Expose lenis globally for utility scrolling if needed
     (window as any).lenis = lenis;
@@ -49,9 +50,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     return () => {
       lenis.destroy();
       gsap.ticker.remove(updateTicker);
+      (window as any).lenis = null;
     };
   }, []);
 
-
   return <>{children}</>;
 }
+
