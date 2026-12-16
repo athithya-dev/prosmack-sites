@@ -1,132 +1,101 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import Magnetic from '../Magnetic';
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { getAssetPath } from '@/lib/utils';
+import { trackEvent } from '@/lib/analytics';
 
 export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const bgTextRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const scrollIndicatorRef = useRef<HTMLDivElement>(null);
-  const [activeLine, setActiveLine] = useState(0);
-
-  useEffect(() => {
-    // 1. Initial taglines animation sequence
-    const headline = headlineRef.current;
-    if (!headline) return;
-
-    // We split lines/characters manually for Awwwards-style staggered reveal
-    const lines = headline.querySelectorAll('.hero-line');
-    gsap.set(lines, { opacity: 0, y: 50, scaleY: 1.2 });
-    
-    gsap.to(lines, {
-      opacity: 1,
-      y: 0,
-      scaleY: 1,
-      duration: 1.2,
-      stagger: 0.2,
-      ease: 'power4.out',
-      delay: 0.3,
-    });
-
-    // 2. Animate Scroll Indicator
-    gsap.fromTo(scrollIndicatorRef.current,
-      { opacity: 0 },
-      { opacity: 1, duration: 1.2, delay: 1.2 }
-    );
-
-    // 3. Mouse Parallax for Background outlined typography (desktop hover devices only)
-    const isHoverable = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
-    if (!isHoverable) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
-      const moveX = (clientX - window.innerWidth / 2) * -0.04;
-      const moveY = (clientY - window.innerHeight / 2) * -0.04;
-
-      if (bgTextRef.current) {
-        gsap.to(bgTextRef.current, {
-          x: moveX,
-          y: moveY,
-          duration: 1.2,
-          ease: 'power2.out',
-        });
-      }
-
-      // Spotlight tracking
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-        containerRef.current.style.setProperty('--mouse-x', `${x}px`);
-        containerRef.current.style.setProperty('--mouse-y', `${y}px`);
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveLine((prev) => (prev + 1) % 3);
-    }, 4500);
-
-    return () => clearInterval(timer);
-  }, []);
-
   return (
     <section
-      ref={containerRef}
       id="hero"
-      className="relative w-full min-h-screen bg-background flex flex-col justify-center items-start px-6 md:px-16 overflow-hidden"
+      className="relative w-full bg-background text-foreground pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 md:pb-24 px-5 sm:px-8 lg:px-12 border-b border-foreground/10 overflow-hidden"
       style={{
-        color: 'var(--foreground)',
-        backgroundImage: 'radial-gradient(circle 450px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--hero-gradient), transparent 80%)',
+        backgroundImage:
+          'radial-gradient(circle 520px at 80% 25%, var(--hero-gradient), transparent 80%)',
       }}
     >
-      {/* Background Outlined Moving Typography */}
-      <div
-        ref={bgTextRef}
-        className="absolute inset-0 flex flex-col justify-center items-center pointer-events-none select-none z-0"
-      >
-        <h2 className="text-outline text-[12vw] md:text-[18vw] font-black tracking-tighter leading-none opacity-10 uppercase whitespace-nowrap">
-          PROSMACK
-        </h2>
-        <h2 className="text-outline text-[10vw] md:text-[14vw] font-black tracking-widest leading-none opacity-5 uppercase whitespace-nowrap mt-4">
-          REDEFINED
-        </h2>
-      </div>
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        {/* Left: Clear Value Proposition & Primary Actions (visible immediately above fold) */}
+        <div className="lg:col-span-7 flex flex-col items-start text-left gap-5 sm:gap-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-foreground/15 bg-surface/80 text-xs font-mono uppercase tracking-wider text-secondary">
+            <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+            <span>Chennai Branding & Marketing Partner</span>
+          </div>
 
-      {/* Hero Content */}
-      <div className="relative max-w-7xl mx-auto w-full z-10 py-20 md:py-28 flex flex-col justify-center">
-        <h1
-          ref={headlineRef}
-          className="font-satoshi font-black tracking-tight leading-[0.9] text-[10vw] md:text-[8.5vw] text-left uppercase flex flex-col justify-start items-start gap-2"
-        >
-          <span className="hero-line block overflow-hidden transform-gpu">
-            Advertising.
-          </span>
-          <span className="hero-line block text-secondary overflow-hidden transform-gpu">
-            Personal Branding.
-          </span>
-          <span className="hero-line block text-accent overflow-hidden transform-gpu">
-            Without Limits.
-          </span>
-        </h1>
-      </div>
+          <h1 className="font-satoshi font-black text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08] text-foreground max-w-2xl">
+            Branding and marketing that help businesses{' '}
+            <span className="text-accent">grow.</span>
+          </h1>
 
-      {/* Scroll indicator */}
-      <div
-        ref={scrollIndicatorRef}
-        className="absolute bottom-8 left-6 md:left-16 flex items-center gap-4 text-[10px] tracking-[0.25em] text-secondary uppercase z-10 cursor-default"
-      >
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
-        </span>
-        Scroll to discover
+          <p className="text-base sm:text-lg text-secondary leading-relaxed max-w-xl font-normal">
+            PROSMACK is a Chennai-based branding and marketing agency helping businesses build clear
+            identities, communicate with confidence and reach the right audience.
+          </p>
+
+          {/* Two clear CTAs visible without scrolling on mobile & desktop */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto pt-1">
+            <Link
+              href="/contact/"
+              onClick={() => trackEvent('contact_click', { method: 'hero_primary_cta', location: 'hero' })}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent hover:bg-accent/90 text-white font-satoshi font-bold text-sm uppercase tracking-wider shadow-lg shadow-accent/25 transition-all active:scale-[0.98]"
+            >
+              <span>Discuss a Project</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/work/"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-foreground/20 bg-surface hover:border-foreground/40 text-foreground font-satoshi font-bold text-sm uppercase tracking-wider transition-all active:scale-[0.98]"
+            >
+              <span>Explore Our Work</span>
+            </Link>
+          </div>
+
+          {/* Proof Line */}
+          <div className="flex items-start sm:items-center gap-2.5 pt-2 text-xs sm:text-sm text-secondary">
+            <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <span>
+              Branding, digital marketing, advertising and creative production. Serving clients since 2016.
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Single Strong Project Visual Focal Point */}
+        <div className="lg:col-span-5 w-full">
+          <Link
+            href="/work/"
+            className="group block relative rounded-3xl overflow-hidden border border-foreground/15 bg-surface shadow-2xl"
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden">
+              <Image
+                src={getAssetPath('/services_branding.jpg')}
+                alt="Selected brand identity and campaign work by PROSMACK"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+            </div>
+
+            <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-white flex items-end justify-between gap-4">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-accent font-bold block mb-1">
+                  Selected Client Work
+                </span>
+                <p className="font-satoshi font-bold text-base sm:text-lg leading-snug text-white">
+                  IRCTC, TTDC, Tata Hexa &amp; SBI Home Loans
+                </p>
+              </div>
+              <span className="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:border-accent transition-colors">
+                <ArrowRight className="w-4 h-4 text-white" aria-hidden="true" />
+              </span>
+            </div>
+          </Link>
+        </div>
       </div>
     </section>
   );

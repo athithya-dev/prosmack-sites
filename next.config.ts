@@ -4,7 +4,7 @@ const isGithubActions = process.env.GITHUB_ACTIONS === "true";
 const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL);
 
 // On GitHub Pages (https://<user>.github.io/prosmack-sites/), basePath is required.
-// On Vercel (https://<app>.vercel.app) or local development, root "/" is used.
+// On Vercel (https://www.prosmack.com) or local development, root "/" is used.
 const repoName = "prosmack-sites";
 const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
@@ -12,7 +12,8 @@ const basePath =
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  ...(isGithubActions && !isVercel ? { output: "export", trailingSlash: true } : {}),
+  trailingSlash: true,
+  ...(isGithubActions && !isVercel ? { output: "export" } : {}),
   basePath: basePath || undefined,
   images: {
     unoptimized: true,
@@ -23,5 +24,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
-

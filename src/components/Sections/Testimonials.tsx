@@ -1,72 +1,216 @@
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { StaggerTestimonials, prosmackTestimonials } from '@/components/ui/stagger-testimonials';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { getAssetPath, cn } from '@/lib/utils';
+
+export interface ClientReview {
+  id: string;
+  name: string;
+  designation: string;
+  association: string;
+  quote: string;
+  imgSrc: string;
+  relatedHref: string;
+  relatedLabel: string;
+}
+
+export const PROSMACK_TESTIMONIALS: ClientReview[] = [
+  {
+    id: 'anjali',
+    name: 'Miss. Anjali Natarajan',
+    designation: 'Founder, RedLabs',
+    association: 'Volyah Brand Growth',
+    quote:
+      "When it comes to building a brand, Prosmack does an ideal job. On time delivery, professionalism and perfection. Client meetings are handled with proper research and strategy for the brand development. They have a set of hardworking and creative employees. I've found the best place for Volyah. I would strongly suggest Prosmack for your brand growth.",
+    imgSrc: '/testimonials/anjali.png',
+    relatedHref: '/branding-agency-chennai/',
+    relatedLabel: 'Branding & Brand Strategy',
+  },
+  {
+    id: 'lakshmanan',
+    name: 'S P Lakshmanan',
+    designation: 'Journalist',
+    association: 'Media & Strategic Communication',
+    quote:
+      'These guys have been really impressive. Good team, very prompt in responding to queries and respectful of time. They provide good ideas and they are very practical. They provide you with insights and suggestions that you otherwise wouldn’t think of. My experience has been fantastic!',
+    imgSrc: '/testimonials/lakshmanan.png',
+    relatedHref: '/advertising-and-campaigns/',
+    relatedLabel: 'Advertising & Strategic Communication',
+  },
+  {
+    id: 'bhoopalm',
+    name: 'Bhoopalm',
+    designation: 'Celebrity Photographer',
+    association: 'Creative Direction & Digital Support',
+    quote:
+      'I highly recommend Prosmack. It completely fulfilled my criteria. Even if there were delays on my end, you guys were exceedingly patient. The pricing was reasonable, and all of our requests were satisfied. I would absolutely suggest you guys if someone asked me for anything comparable.',
+    imgSrc: '/testimonials/bhoopalm.png',
+    relatedHref: '/creative-production/',
+    relatedLabel: 'Creative Production & Content',
+  },
+  {
+    id: 'thenmozhi',
+    name: 'Thenmozhi',
+    designation: 'Journalist',
+    association: 'Editorial & Campaign Delivery',
+    quote:
+      'Prosmack is one of the well recognised companies to ensure your project in the best possible way as you could ever expect. The professional expertise, they have, they execute and complete the project is way beyond description. Reliability is the key word for them.',
+    imgSrc: '/testimonials/thenmozhi.png',
+    relatedHref: '/work/',
+    relatedLabel: 'Explore Selected Work',
+  },
+];
 
 export default function Testimonials() {
+  const [mobileIndex, setMobileIndex] = useState(0);
+
+  const handlePrev = () => {
+    setMobileIndex((prev) => (prev - 1 + PROSMACK_TESTIMONIALS.length) % PROSMACK_TESTIMONIALS.length);
+  };
+
+  const handleNext = () => {
+    setMobileIndex((prev) => (prev + 1) % PROSMACK_TESTIMONIALS.length);
+  };
+
+  const activeMobileItem = PROSMACK_TESTIMONIALS[mobileIndex];
+
   return (
     <section
       id="testimonials"
-      className="relative w-full bg-[#050505] text-white py-20 sm:py-28 md:py-36 border-t border-white/10 z-20 overflow-hidden select-none flex flex-col items-center justify-center"
+      aria-labelledby="testimonials-heading"
+      className="relative w-full bg-background text-foreground py-16 sm:py-24 md:py-28 px-5 sm:px-8 lg:px-12 border-b border-foreground/10"
     >
-
-      {/* Centered Ambient Background Lighting */}
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-accent/5 rounded-full blur-[180px] -z-10" />
-
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-        
-        {/* Perfectly Centered Header Section */}
-        <div className="flex flex-col items-center text-center mb-12 sm:mb-16 max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20 mb-4"
+      <div className="max-w-7xl mx-auto w-full flex flex-col gap-10">
+        {/* Heading */}
+        <div className="max-w-2xl flex flex-col gap-3">
+          <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
+            Client Feedback
+          </span>
+          <h2
+            id="testimonials-heading"
+            className="font-satoshi font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-foreground"
           >
-            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span className="text-xs font-mono font-bold tracking-[0.2em] text-accent uppercase">
-              Client Testimonials
-            </span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black font-satoshi uppercase tracking-tight text-white leading-tight text-center"
-          >
-            Real Words From <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-red-500 to-orange-400">
-              Our Visionary Clients
-            </span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-sm sm:text-base text-secondary max-w-lg mx-auto font-normal leading-relaxed text-center"
-          >
-            Click cards or use the arrows to explore genuine reviews from brand founders, journalists, and photographers who trusted Prosmack.
-          </motion.p>
+            What our clients say about working with us.
+          </h2>
         </div>
 
+        {/* Desktop: Clean 2-column grid (no autoplay, scannable, strongest first) */}
+        <div className="hidden md:grid md:grid-cols-2 gap-6">
+          {PROSMACK_TESTIMONIALS.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-3xl border border-foreground/10 bg-surface p-7 flex flex-col justify-between gap-6"
+            >
+              <div className="flex flex-col gap-5">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={getAssetPath(item.imgSrc)}
+                    alt={`Portrait of ${item.name}`}
+                    loading="lazy"
+                    className="w-14 h-14 rounded-full object-cover border border-foreground/20 shrink-0"
+                  />
+                  <div>
+                    <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs font-mono text-accent font-semibold">
+                      {item.designation}
+                    </p>
+                    <p className="text-xs text-secondary mt-0.5">{item.association}</p>
+                  </div>
+                </div>
 
-        {/* Stagger Testimonials Interactive Animated Deck */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="w-full flex justify-center items-center"
-        >
-          <StaggerTestimonials items={prosmackTestimonials} />
-        </motion.div>
+                <blockquote className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+              </div>
 
+              <div className="pt-4 border-t border-foreground/10 flex items-center justify-between">
+                <Link
+                  href={item.relatedHref}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-accent transition-colors"
+                >
+                  <span>Related: {item.relatedLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Mobile: Simple User-Controlled Carousel (No Autoplay) */}
+        <div className="md:hidden flex flex-col gap-5">
+          <article className="rounded-3xl border border-foreground/10 bg-surface p-6 flex flex-col gap-5">
+            <div className="flex items-center gap-4">
+              <img
+                src={getAssetPath(activeMobileItem.imgSrc)}
+                alt={`Portrait of ${activeMobileItem.name}`}
+                className="w-14 h-14 rounded-full object-cover border border-foreground/20 shrink-0"
+              />
+              <div>
+                <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
+                  {activeMobileItem.name}
+                </h3>
+                <p className="text-xs font-mono text-accent font-semibold">
+                  {activeMobileItem.designation}
+                </p>
+                <p className="text-xs text-secondary mt-0.5">{activeMobileItem.association}</p>
+              </div>
+            </div>
+
+            <blockquote className="text-sm text-foreground/90 leading-relaxed">
+              &ldquo;{activeMobileItem.quote}&rdquo;
+            </blockquote>
+
+            <div className="pt-4 border-t border-foreground/10">
+              <Link
+                href={activeMobileItem.relatedHref}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
+              >
+                <span>Related: {activeMobileItem.relatedLabel}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {PROSMACK_TESTIMONIALS.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setMobileIndex(index)}
+                  aria-label={`View testimonial from ${item.name}`}
+                  className={cn(
+                    'h-2 rounded-full transition-all cursor-pointer',
+                    index === mobileIndex ? 'w-6 bg-accent' : 'w-2 bg-foreground/25'
+                  )}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous testimonial"
+                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next testimonial"
+                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

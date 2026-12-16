@@ -1,100 +1,127 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { BUSINESS_INFO, PRIMARY_NAV_ITEMS } from '@/lib/site';
+import { CORE_FIVE_PILLARS } from '@/data/services';
+import { getAssetPath } from '@/lib/utils';
+import { trackEvent } from '@/lib/analytics';
 
 export default function Footer() {
-  const footerRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const footer = footerRef.current;
-    if (!footer) return;
-
-    const pos = { x: -500, y: -500 };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = footer.getBoundingClientRect();
-      const targetX = e.clientX - rect.left;
-      const targetY = e.clientY - rect.top;
-
-      gsap.to(pos, {
-        x: targetX,
-        y: targetY,
-        duration: 0.6,
-        ease: 'power3.out',
-        onUpdate: () => {
-          footer.style.setProperty('--footer-mouse-x', `${pos.x}px`);
-          footer.style.setProperty('--footer-mouse-y', `${pos.y}px`);
-        },
-      });
-    };
-
-    footer.addEventListener('mousemove', handleMouseMove);
-    return () => footer.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   return (
-    <footer
-      ref={footerRef}
-      className="relative w-full bg-background text-foreground pt-8 sm:pt-12 pb-20 sm:pb-24 px-5 sm:px-8 md:px-16 overflow-hidden select-none"
-    >
-      {/* Centered Ambient Lighting */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-accent/5 rounded-full blur-[160px] -z-10" />
-
-      <div className="max-w-7xl mx-auto w-full flex flex-col items-center justify-center relative z-10">
-        
-        {/* Animated Spotlight "PROSMACK" Element */}
-        <div
-          ref={textRef}
-          className="relative w-full flex justify-center items-center overflow-hidden cursor-default py-2 sm:py-4 my-2"
-        >
-          {/* Base Layer: Outlined Typography */}
-          <div className="flex justify-center items-center w-full">
-            <h4
-              className="font-satoshi font-black text-6xl xs:text-7xl sm:text-8xl md:text-[18vw] tracking-tighter uppercase leading-none select-none opacity-30 text-center"
-              style={{
-                WebkitTextStroke: '1.5px var(--color-foreground, currentColor)',
-                color: 'transparent',
-              }}
-            >
-              PROSMACK
-            </h4>
+    <footer className="relative w-full bg-background text-foreground border-t border-foreground/10 pt-14 pb-10 px-5 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto w-full flex flex-col gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          {/* Brand Summary */}
+          <div className="lg:col-span-4 flex flex-col gap-4 items-start">
+            <Link href="/" aria-label="PROSMACK Home" className="inline-flex items-center">
+              <Image
+                src={getAssetPath('/logo.png')}
+                alt="PROSMACK Logo"
+                width={132}
+                height={28}
+                className="h-6 w-auto object-contain"
+              />
+            </Link>
+            <p className="text-sm text-secondary leading-relaxed max-w-sm">
+              Chennai-based branding and marketing agency helping businesses build clear identities,
+              communicate with confidence and reach the right audience since {BUSINESS_INFO.foundedYear}.
+            </p>
+            <p className="text-xs font-mono text-secondary">{BUSINESS_INFO.location}</p>
           </div>
 
-          {/* Mask Layer: Illuminated Spotlight revealing glowing signature red text */}
-          <div
-            className="absolute inset-0 flex justify-center items-center pointer-events-none transition-all duration-75"
-            style={{
-              clipPath: 'circle(180px at var(--footer-mouse-x, -500px) var(--footer-mouse-y, -500px))',
-            }}
-          >
-            <h4
-              className="font-satoshi font-black text-6xl xs:text-7xl sm:text-8xl md:text-[18vw] tracking-tighter uppercase leading-none select-none text-accent text-center"
-              style={{
-                textShadow: '0 0 60px rgba(234, 13, 35, 0.5)',
-              }}
-            >
-              PROSMACK
-            </h4>
+          {/* Navigation */}
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-foreground">
+              Explore
+            </h2>
+            <ul className="flex flex-col gap-2 text-sm text-secondary">
+              {PRIMARY_NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-accent transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Service Pillars */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-foreground">
+              Services
+            </h2>
+            <ul className="flex flex-col gap-2 text-sm text-secondary">
+              {CORE_FIVE_PILLARS.map((pillar) => (
+                <li key={pillar.href}>
+                  <Link href={pillar.href} className="hover:text-accent transition-colors">
+                    {pillar.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/seo-services-chennai/" className="hover:text-accent transition-colors">
+                  SEO Services in Chennai
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Direct Contact */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-foreground">
+              Get in Touch
+            </h2>
+            <ul className="flex flex-col gap-2.5 text-sm text-secondary">
+              <li>
+                <a
+                  href={`mailto:${BUSINESS_INFO.email}`}
+                  onClick={() => trackEvent('contact_click', { method: 'email', location: 'footer' })}
+                  className="hover:text-accent transition-colors"
+                >
+                  {BUSINESS_INFO.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BUSINESS_INFO.phoneHref}
+                  onClick={() => trackEvent('contact_click', { method: 'phone', location: 'footer' })}
+                  className="hover:text-accent transition-colors"
+                >
+                  {BUSINESS_INFO.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BUSINESS_INFO.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('contact_click', { method: 'whatsapp', location: 'footer' })}
+                  className="inline-flex items-center gap-1.5 text-accent font-semibold hover:underline"
+                >
+                  WhatsApp our team
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Minimal Copyright Metadata */}
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-foreground/10 text-xs sm:text-sm text-secondary font-medium">
-          <span>© {new Date().getFullYear()} PROSMACK agency. All rights reserved.</span>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-accent transition-colors duration-300">
-              Privacy Policy
-            </a>
-            <a href="#" className="hover:text-accent transition-colors duration-300">
-              Terms of Use
-            </a>
+        {/* Brand Wordmark + Copyright */}
+        <div className="pt-8 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary">
+          <span>
+            © {new Date().getFullYear()} {BUSINESS_INFO.name}. Branding &amp; Marketing Agency, Chennai.
+          </span>
+          <div className="flex items-center gap-5">
+            <Link href="/about/" className="hover:text-foreground transition-colors">
+              About PROSMACK
+            </Link>
+            <Link href="/contact/" className="hover:text-foreground transition-colors">
+              Project Enquiry
+            </Link>
           </div>
         </div>
-
       </div>
     </footer>
   );
 }
-
