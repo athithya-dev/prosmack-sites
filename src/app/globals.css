@@ -4,26 +4,22 @@
 :root {
   --background: #050505;
   --foreground: #ffffff;
-  --surface: #0f0f11;
-  --card: #161619;
-  --secondary: #a1a1aa;
+  --surface: #101010;
+  --card: #171717;
+  --secondary: #9b9b9b;
   --accent: #ea0d23;
-  --hero-gradient: rgba(234, 13, 35, 0.085);
-  --grid-line: rgba(255, 255, 255, 0.035);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hero-gradient: rgba(234, 13, 35, 0.045);
   --font-satoshi: 'Satoshi', sans-serif;
   --font-general-sans: 'General Sans', sans-serif;
 }
 
 :root[data-theme="light"] {
   --background: #fbfbfb;
-  --foreground: #09090b;
-  --surface: #f2f2f5;
-  --card: #e8e8ed;
-  --secondary: #52525b;
-  --hero-gradient: rgba(234, 13, 35, 0.045);
-  --grid-line: rgba(9, 9, 11, 0.045);
+  --foreground: #050505;
+  --surface: #f3f3f3;
+  --card: #eaeaea;
+  --secondary: #666666;
+  --hero-gradient: rgba(234, 13, 35, 0.015);
 }
 
 @theme inline {
@@ -37,8 +33,15 @@
   --font-general-sans: var(--font-general-sans);
 }
 
+/* Smooth global transitions for theme changes */
+html, body, section, div, header, nav, footer, p, h1, h2, h3, h4, h5, h6, span, button, a, svg, path {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease;
+}
+
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html, body {
@@ -52,18 +55,8 @@ html, body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out);
 }
 
-/* Visible keyboard focus states for accessibility */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
@@ -76,20 +69,13 @@ textarea:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #222222;
   border-radius: 3px;
+  transition: background 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
-}
-
-/* Architectural Studio Grid */
-.studio-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
 }
 
 /* Noise overlay */
@@ -100,21 +86,28 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   content: "";
-  opacity: 0.03;
+  opacity: 0.035;
   z-index: 9999;
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
-/* Outlined Display Typography */
+/* Custom Utilities */
 .text-outline {
-  -webkit-text-stroke: 1px rgba(140, 140, 150, 0.22);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.15);
   color: transparent;
 }
 
 .text-outline-accent {
-  -webkit-text-stroke: 1.25px var(--accent);
+  -webkit-text-stroke: 1px var(--accent);
   color: transparent;
+}
+
+.glassmorphism {
+  background: rgba(16, 16, 16, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* Soft Vignette */
@@ -125,39 +118,8 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 40;
-  background: radial-gradient(circle at center, transparent 50%, rgba(5, 5, 5, 0.4) 100%);
-}
-
-:root[data-theme="light"] .soft-vignette {
-  background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.05) 100%);
-}
-
-/* GPU-composited seamless horizontal marquee */
-@keyframes prosmack-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: prosmack-marquee 32s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-  }
+  z-index: 50;
+  background: radial-gradient(circle at center, transparent 40%, rgba(5, 5, 5, 0.6) 100%);
 }
 
 /* Lenis Scroll behavior */

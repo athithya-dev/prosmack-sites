@@ -1,150 +1,116 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { CASE_STUDIES } from '@/data/work';
-import { getAssetPath } from '@/lib/utils';
-import { Reveal, SpotlightCard } from '@/components/MotionPrimitives';
-import Magnetic from '@/components/Magnetic';
+import { motion } from 'framer-motion';
+import { CircularTestimonials, Testimonial } from '@/components/ui/circular-testimonials';
 
-const clientStrip = [
-  { name: 'KMS Hakkim Kalyana Biriyani', image: '/clients/kms_hakkim.png' },
-  { name: 'Homepreneur Awards', image: '/clients/homepreneur_dark.png' },
-  { name: "St. Britto's Academy CBSE", image: '/clients/st_brittos_dark.png' },
-  { name: 'AIBOC', image: '/clients/aiboc_dark.png' },
-  { name: 'Sayara Herbal Beauty Care', image: '/clients/sayara_dark.png' },
+const featuredTestimonials: Testimonial[] = [
+  {
+    name: 'IRCTC',
+    designation: 'Official Digital Promotion Partner',
+    quote: 'We are an official digital promotion partner for IRCTC, managing digital media advertising, promotional campaigns, and online brand communication to enhance audience reach and engagement.',
+    src: '/IRCTC.jpg',
+  },
+  {
+    name: 'Tamil Nadu Tourism (TTDC)',
+    designation: 'Digital Promotions & Social Strategy',
+    quote: 'We have partnered with TTDC to drive social media and digital promotions, strengthening tourism communication and creating engaging digital campaigns to reach wider audiences.',
+    src: '/th.jpg',
+  },
+  {
+    name: 'Tata Motors – Tata Hexa Launch',
+    designation: 'Automotive Launch & Strategic Campaigns',
+    quote: 'We supported Tata Motors during the launch of the Tata Hexa, managing digital promotions and strategic campaign initiatives to build awareness, engagement, and market visibility.',
+    src: '/OIP (1).jpg',
+  },
+  {
+    name: 'SBI Home Loans',
+    designation: 'Campaigns Across 2019, 2021 & 2022',
+    quote: 'We have successfully managed digital promotional campaigns for SBI Home Loans across 2019, 2021, and 2022, supporting their digital outreach and campaign communication.',
+    src: '/sbi-1518665988.jpg',
+  },
 ];
 
 export default function FeaturedWork() {
   return (
     <section
       id="featured-work"
-      aria-labelledby="work-heading"
-      className="relative w-full bg-surface/40 text-foreground py-20 sm:py-28 px-5 sm:px-8 lg:px-12 border-b border-foreground/10 overflow-hidden"
+      className="relative w-full bg-[#050505] text-white py-24 sm:py-36 md:py-44 overflow-hidden border-t border-white/10 z-20 select-none flex flex-col items-center justify-center my-8 sm:my-16"
     >
-      <div className="pointer-events-none absolute bottom-1/4 left-0 w-[440px] h-[440px] bg-accent/6 rounded-full blur-[160px]" />
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-12 sm:gap-14">
-        {/* Header */}
-        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl flex flex-col gap-3.5">
-            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-accent/10 border border-accent/25">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
-                Selected Case Studies
-              </span>
-            </div>
-            <h2
-              id="work-heading"
-              className="font-satoshi font-black text-3xl sm:text-5xl tracking-tight leading-tight text-foreground"
-            >
-              Work built around{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-red-500 to-orange-400">
-                clear briefs and execution.
-              </span>
-            </h2>
-            <p className="text-sm sm:text-base text-secondary leading-relaxed">
-              Explore how we approach campaign planning, digital promotion and brand communication across sectors.
-            </p>
-          </div>
 
-          <Magnetic range={45}>
-            <Link
-              href="/work/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background hover:bg-accent hover:text-white text-xs font-satoshi font-bold uppercase tracking-wider transition-colors self-start lg:self-auto shrink-0"
-            >
-              <span>Explore All Case Studies</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </Magnetic>
-        </Reveal>
+      {/* Centered Ambient Lighting */}
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-accent/5 rounded-full blur-[160px] -z-10" />
 
-        {/* Editorial 2x2 Case Study Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
-          {CASE_STUDIES.map((study, idx) => (
-            <Reveal key={study.slug} delay={idx * 0.06}>
-              <Link href={`/work/${study.slug}/`} className="group block h-full">
-                <SpotlightCard className="h-full rounded-3xl border border-foreground/10 bg-background/95 hover:border-accent/50 hover:-translate-y-1 shadow-xl">
-                  <div>
-                    <div className="relative h-60 sm:h-72 w-full overflow-hidden bg-card">
-                      <Image
-                        src={getAssetPath(study.image)}
-                        alt={study.imageAlt}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+        
+        {/* Perfectly Centered Header */}
+        <div className="flex flex-col items-center text-center mb-8 sm:mb-12 max-w-3xl">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20 mb-4"
+          >
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="text-xs font-mono font-bold tracking-[0.2em] text-accent uppercase">
+              Featured Case Studies
+            </span>
+          </motion.div>
 
-                      <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:bg-accent group-hover:border-accent transition-colors">
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black font-satoshi uppercase tracking-tight text-white leading-tight text-center"
+          >
+            Client Impact & <br className="hidden sm:inline" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-red-500 to-orange-400">
+              Brand Dominance
+            </span>
+          </motion.h2>
 
-                      <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-white">
-                        <span className="text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15">
-                          {study.industry}
-                        </span>
-                        <span className="text-xs font-mono text-white/85 bg-black/50 px-2.5 py-1 rounded-full">
-                          {study.timeframe}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-6 sm:p-7 flex flex-col gap-3">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent">
-                        {study.role}
-                      </span>
-                      <h3 className="font-satoshi font-black text-xl sm:text-2xl text-foreground group-hover:text-accent transition-colors leading-snug">
-                        {study.client}
-                      </h3>
-                      <p className="text-sm text-secondary leading-relaxed">
-                        {study.summary}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-6 sm:px-7 pb-6 pt-3 border-t border-foreground/10 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-accent transition-colors">
-                    <span>Read Case Study</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </SpotlightCard>
-              </Link>
-            </Reveal>
-          ))}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="mt-3 text-sm sm:text-base text-secondary max-w-lg mx-auto font-normal leading-relaxed text-center"
+          >
+            Proven institutional campaigns and brand growth engineered for India&apos;s leading enterprises and public sector icons.
+          </motion.p>
         </div>
 
-        {/* Client Logos Infinite Marquee Strip */}
-        <Reveal className="pt-8 border-t border-foreground/10 flex flex-col gap-6">
-          <p className="text-xs font-mono uppercase tracking-[0.22em] text-secondary text-center">
-            Selected Brands &amp; Organisations We Have Worked With
-          </p>
+        {/* Centered Circular Showcase Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2 }}
+          className="w-full rounded-3xl border border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl p-5 sm:p-8 md:p-12 shadow-2xl flex items-center justify-center"
+        >
+          <CircularTestimonials
+            testimonials={featuredTestimonials}
+            autoplay={true}
+            colors={{
+              name: "#ffffff",
+              designation: "#ea0d23",
+              testimony: "#e4e4e7",
+              arrowBackground: "rgba(255, 255, 255, 0.08)",
+              arrowForeground: "#ffffff",
+              arrowHoverBackground: "#ea0d23",
+            }}
+            fontSizes={{
+              name: "clamp(1.35rem, 3.5vw, 2rem)",
+              designation: "0.85rem",
+              quote: "clamp(0.95rem, 2vw, 1.15rem)",
+            }}
+          />
+        </motion.div>
 
-          <div className="relative w-full overflow-hidden">
-            <div className="animate-marquee flex items-center gap-5">
-              {[...clientStrip, ...clientStrip, ...clientStrip].map((logo, idx) => (
-                <div
-                  key={`${logo.name}-${idx}`}
-                  className="h-20 w-48 sm:w-52 shrink-0 rounded-2xl border border-white/10 bg-[#0d0d10] px-5 flex items-center justify-center group hover:border-accent/40 transition-colors"
-                >
-                  <img
-                    src={getAssetPath(logo.image)}
-                    alt={logo.name}
-                    loading="lazy"
-                    className="max-h-11 w-auto object-contain grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent" />
-          </div>
-        </Reveal>
+
       </div>
     </section>
   );

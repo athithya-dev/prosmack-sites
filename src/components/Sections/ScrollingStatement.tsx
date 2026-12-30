@@ -1,104 +1,223 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { Reveal, SpotlightCard } from '@/components/MotionPrimitives';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const outcomePillars = [
+gsap.registerPlugin(ScrollTrigger);
+
+const statements = [
   {
-    num: '01',
-    label: 'Attention',
-    summary: 'Get noticed by the people who matter.',
-    href: '/advertising-and-campaigns/',
-    linkText: 'Advertising & Campaigns',
+    word: 'ATTENTION',
+    desc: 'If you are invisible, you do not exist. We capture interest instantly and command market gravity.',
   },
   {
-    num: '02',
-    label: 'Authority',
-    summary: 'Build trust through consistent, credible communication.',
-    href: '/work/',
-    linkText: 'See Case Studies',
+    word: 'AUTHORITY',
+    desc: 'Validating your industry standing and trust through calculated visual and editorial excellence.',
   },
   {
-    num: '03',
-    label: 'Influence',
-    summary: 'Turn audience interest into meaningful engagement.',
-    href: '/digital-marketing-agency-chennai/',
-    linkText: 'Digital Marketing',
+    word: 'INFLUENCE',
+    desc: 'Translating passive traffic into organic brand loyalty and scaling your community alignment.',
   },
   {
-    num: '04',
-    label: 'Identity',
-    summary: 'Give your business a clear and recognisable identity.',
-    href: '/branding-agency-chennai/',
-    linkText: 'Branding & Strategy',
+    word: 'IDENTITY',
+    desc: 'Redefining your voice, aesthetics, and digital presence to establish long-term market equity.',
   },
 ];
 
 export default function ScrollingStatement() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const wordsRef = useRef<HTMLDivElement[]>([]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 768px)', () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.0,
+          pin: true,
+          anticipatePin: 1,
+        },
+      });
+
+      statements.forEach((_, index) => {
+        const wordEl = wordsRef.current[index];
+        if (!wordEl) return;
+
+        const letters = wordEl.querySelectorAll('.statement-letter');
+        const textEl = wordEl.querySelector('.statement-desc');
+
+        if (index > 0) {
+          gsap.set(letters, { opacity: 0, scale: 0.6, y: 60 });
+          gsap.set(textEl, { opacity: 0, y: 25 });
+        } else {
+          gsap.set(letters, { opacity: 1, scale: 1, y: 0 });
+          gsap.set(textEl, { opacity: 0.8, y: 0 });
+        }
+
+        if (index < statements.length - 1) {
+          tl.to(letters, {
+            opacity: 0,
+            scale: 1.25,
+            y: -60,
+            stagger: { amount: 0.15, from: 'center' },
+            ease: 'power2.inOut',
+          }, `word-${index}`)
+          .to(textEl, {
+            opacity: 0,
+            y: -20,
+            duration: 0.45,
+            ease: 'power2.inOut',
+          }, `word-${index}`);
+
+          const nextWordEl = wordsRef.current[index + 1];
+          if (nextWordEl) {
+            const nextLetters = nextWordEl.querySelectorAll('.statement-letter');
+            const nextTextEl = nextWordEl.querySelector('.statement-desc');
+            
+            tl.to(nextLetters, {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              stagger: { amount: 0.18, from: 'center' },
+              ease: 'power3.out',
+            }, `word-${index}+=0.25`)
+            .to(nextTextEl, {
+              opacity: 0.8,
+              y: 0,
+              duration: 0.5,
+              ease: 'power3.out',
+            }, `word-${index}+=0.4`);
+          }
+        }
+      });
+    });
+
+    mm.add('(max-width: 767px)', () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.4,
+          pin: true,
+          anticipatePin: 1,
+        },
+      });
+
+      statements.forEach((_, index) => {
+        const wordEl = wordsRef.current[index];
+        if (!wordEl) return;
+
+        const letters = wordEl.querySelectorAll('.statement-letter');
+        const textEl = wordEl.querySelector('.statement-desc');
+
+        if (index > 0) {
+          gsap.set(letters, { opacity: 0, scale: 0.7, y: 50 });
+          gsap.set(textEl, { opacity: 0, y: 20 });
+        } else {
+          gsap.set(letters, { opacity: 1, scale: 1, y: 0 });
+          gsap.set(textEl, { opacity: 0.85, y: 0 });
+        }
+
+        if (index < statements.length - 1) {
+          tl.to(letters, {
+            opacity: 0,
+            scale: 1.2,
+            y: -50,
+            stagger: 0.05,
+            ease: 'power1.inOut',
+          }, `word-mob-${index}`)
+          .to(textEl, {
+            opacity: 0,
+            y: -15,
+            duration: 0.35,
+            ease: 'power1.inOut',
+          }, `word-mob-${index}`);
+
+          const nextWordEl = wordsRef.current[index + 1];
+          if (nextWordEl) {
+            const nextLetters = nextWordEl.querySelectorAll('.statement-letter');
+            const nextTextEl = nextWordEl.querySelector('.statement-desc');
+            
+            tl.to(nextLetters, {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              stagger: 0.05,
+              ease: 'power2.out',
+            }, `word-mob-${index}+=0.25`)
+            .to(nextTextEl, {
+              opacity: 0.85,
+              y: 0,
+              duration: 0.4,
+              ease: 'power2.out',
+            }, `word-mob-${index}+=0.4`);
+          }
+        }
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
-      aria-labelledby="achieve-heading"
-      className="relative w-full bg-surface/50 text-foreground py-16 sm:py-24 px-5 sm:px-8 lg:px-12 border-b border-foreground/10 overflow-hidden"
+      ref={containerRef}
+      className="relative w-full h-[220vh] md:h-[380vh] bg-background z-10"
     >
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[240px] bg-accent/8 rounded-full blur-[130px]" />
+      <div className="sticky top-0 w-full h-[100dvh] flex justify-center items-center overflow-hidden">
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-12">
-        <Reveal className="max-w-3xl flex flex-col gap-4">
-          <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-accent/10 border border-accent/25">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
-              What We Help You Achieve
-            </span>
-          </div>
-          <h2
-            id="achieve-heading"
-            className="font-satoshi font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-foreground"
+        {/* Animated flow background details */}
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-accent/3 rounded-full blur-[160px] pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-white/1 rounded-full blur-[140px] pointer-events-none" />
+
+        {statements.map((item, wordIndex) => (
+          <div
+            key={item.word}
+            ref={(el) => {
+              if (el) wordsRef.current[wordIndex] = el;
+            }}
+            className={`absolute inset-0 flex flex-col justify-center items-center px-6 text-center transition-all duration-300 ${
+              wordIndex === 0 ? 'opacity-100 pointer-events-auto' : 'opacity-100 pointer-events-none'
+            }`}
           >
-            Make your brand easier to notice, understand and remember.
-          </h2>
-          <p className="text-sm sm:text-base md:text-lg text-secondary leading-relaxed">
-            We help businesses define what makes them different, express it consistently and take that
-            message into the market through design, content and campaigns.
-          </p>
-        </Reveal>
 
-        {/* Four Interactive Bento Spotlight Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {outcomePillars.map((item, idx) => (
-            <Reveal key={item.label} delay={idx * 0.06}>
-              <Link href={item.href} className="group block h-full">
-                <SpotlightCard className="h-full rounded-3xl border border-foreground/10 bg-background/95 hover:border-accent/50 hover:-translate-y-1 p-6 sm:p-7 shadow-lg">
-                  {/* Giant Subtle Number Watermark */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none select-none absolute -top-2 right-4 font-satoshi font-black text-6xl text-outline opacity-35 group-hover:opacity-60 transition-opacity"
-                  >
-                    {item.num}
-                  </span>
 
-                  <div className="flex flex-col gap-3 pt-2">
-                    <span className="text-xs font-mono font-bold uppercase tracking-widest text-accent">
-                      {item.label}
-                    </span>
-                    <p className="font-satoshi font-bold text-lg sm:text-xl text-foreground leading-snug">
-                      {item.summary}
-                    </p>
-                  </div>
+            {/* Huge Word */}
+            <h2 className="font-satoshi font-black text-4xl xs:text-5xl sm:text-7xl md:text-[12vw] lg:text-[14vw] tracking-tighter leading-none text-foreground text-center select-none uppercase flex flex-nowrap justify-center">
+              {item.word.split('').map((char, charIndex) => (
+                <span
+                  key={`${char}-${charIndex}`}
+                  className="statement-letter inline-block transform-gpu origin-bottom"
+                >
+                  {char}
+                </span>
+              ))}
+            </h2>
 
-                  <div className="pt-6 mt-6 border-t border-foreground/10 flex items-center justify-between text-xs font-semibold text-secondary group-hover:text-accent transition-colors">
-                    <span>{item.linkText}</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </SpotlightCard>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+            {/* Subtext description */}
+            <p className="statement-desc text-secondary text-base sm:text-lg md:text-xl font-medium tracking-normal sm:tracking-wide max-w-xl mt-5 sm:mt-6 opacity-80 leading-relaxed px-2">
+              {item.desc}
+            </p>
+
+            {/* Decorative arrow down */}
+            {wordIndex < statements.length - 1 && (
+              <div className="absolute bottom-10 sm:bottom-12 flex flex-col items-center gap-1.5 text-secondary opacity-60 text-xs font-mono tracking-[0.2em]">
+                <span>SCROLL</span>
+                <span className="animate-bounce">↓</span>
+              </div>
+            )}
+
+          </div>
+        ))}
       </div>
     </section>
   );

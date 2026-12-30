@@ -4,21 +4,17 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
 interface MagneticProps {
-  children: React.ReactElement<Record<string, unknown>>;
+  children: React.ReactElement<any>;
   range?: number;
   speed?: number;
 }
 
-export default function Magnetic({ children, range = 55, speed = 0.65 }: MagneticProps) {
+export default function Magnetic({ children, range = 60, speed = 0.8 }: MagneticProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof window === 'undefined') return;
-
-    const canHover = window.matchMedia('(hover: hover)').matches;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!canHover || reducedMotion) return;
+    if (!el) return;
 
     const xTo = gsap.quickTo(el, 'x', { duration: speed, ease: 'power3.out' });
     const yTo = gsap.quickTo(el, 'y', { duration: speed, ease: 'power3.out' });
@@ -28,15 +24,17 @@ export default function Magnetic({ children, range = 55, speed = 0.65 }: Magneti
       const { left, top, width, height } = el.getBoundingClientRect();
       const centerX = left + width / 2;
       const centerY = top + height / 2;
-
+      
       const distanceX = clientX - centerX;
       const distanceY = clientY - centerY;
       const distance = Math.hypot(distanceX, distanceY);
 
       if (distance < range) {
-        xTo(distanceX * 0.3);
-        yTo(distanceY * 0.3);
+        // Pull towards cursor (damped)
+        xTo(distanceX * 0.35);
+        yTo(distanceY * 0.35);
       } else {
+        // Return to center
         xTo(0);
         yTo(0);
       }
@@ -47,13 +45,12 @@ export default function Magnetic({ children, range = 55, speed = 0.65 }: Magneti
       yTo(0);
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove);
     el.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       el.removeEventListener('mouseleave', handleMouseLeave);
-      gsap.set(el, { clearProps: 'transform' });
     };
   }, [range, speed]);
 

@@ -1,186 +1,203 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
 import gsap from 'gsap';
-import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { getAssetPath } from '@/lib/utils';
-import { Reveal } from '@/components/MotionPrimitives';
-import Magnetic from '@/components/Magnetic';
 
-const floatingWords = [
-  { text: 'Strategy', desktopPos: 'top-8 -left-4 md:-left-10', mobilePos: 'top-4 left-2' },
-  { text: 'Clarity', desktopPos: 'top-20 -right-4 md:-right-10', mobilePos: 'top-16 right-2' },
-  { text: 'Craft', desktopPos: 'bottom-24 -left-6 md:-left-12', mobilePos: 'bottom-24 left-2' },
-  { text: 'Growth', desktopPos: 'bottom-10 -right-4 md:-right-8', mobilePos: 'bottom-10 right-2' },
+// Original positions for mobile floating text
+const mobilePhilosophyWords = [
+  { text: 'Influence', top: '10%', left: '2%' },
+  { text: 'Authority', top: '25%', left: '58%' },
+  { text: 'Vision', top: '75%', left: '2%' },
+  { text: 'Growth', top: '70%', left: '56%' },
+  { text: 'Recognition', top: '42%', left: '0%' },
+];
+
+// PC Desktop positions for sleek floating glass pills
+const pcPhilosophyWords = [
+  { text: 'Influence', positionClass: 'top-6 -left-6 md:-left-10' },
+  { text: 'Authority', positionClass: 'top-16 -right-6 md:-right-10' },
+  { text: 'Vision', positionClass: 'bottom-10 -left-6 md:-left-8' },
+  { text: 'Growth', positionClass: 'bottom-14 -right-6 md:-right-8' },
+  { text: 'Recognition', positionClass: 'top-1/2 -left-12 md:-left-16 -translate-y-1/2' },
 ];
 
 export default function BrandPhilosophy() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
-  const pillsRef = useRef<HTMLDivElement[]>([]);
+  const wordsRef = useRef<HTMLDivElement[]>([]);
+  const portraitContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const canHover = window.matchMedia('(hover: hover)').matches;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!canHover || reduced) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const portrait = portraitRef.current;
-    const xPortrait = portrait ? gsap.quickTo(portrait, 'x', { duration: 0.9, ease: 'power3.out' }) : null;
-    const yPortrait = portrait ? gsap.quickTo(portrait, 'y', { duration: 0.9, ease: 'power3.out' }) : null;
+    const isHoverable = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+    if (!isHoverable) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       const { clientX, clientY } = e;
 
-      if (xPortrait && yPortrait) {
-        xPortrait((clientX - window.innerWidth / 2) * 0.015);
-        yPortrait((clientY - window.innerHeight / 2) * 0.015);
-      }
+      // Interactive Word Push Physics (Desktop)
+      wordsRef.current.forEach((wordEl) => {
+        if (!wordEl) return;
 
-      pillsRef.current.forEach((pillEl) => {
-        if (!pillEl) return;
-        const rect = pillEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = cx - clientX;
-        const dy = cy - clientY;
-        const dist = Math.hypot(dx, dy);
+        const rect = wordEl.getBoundingClientRect();
+        const wordX = rect.left + rect.width / 2;
+        const wordY = rect.top + rect.height / 2;
 
-        if (dist < 150 && dist > 0) {
-          const power = (150 - dist) / 150;
-          gsap.to(pillEl, {
-            x: (dx / dist) * power * 28,
-            y: (dy / dist) * power * 28,
-            scale: 1.06,
-            borderColor: 'rgba(234, 13, 35, 0.7)',
-            duration: 0.3,
+        const diffX = wordX - clientX;
+        const diffY = wordY - clientY;
+        const distance = Math.hypot(diffX, diffY);
+
+        const threshold = 160;
+        if (distance < threshold) {
+          const power = (threshold - distance) / threshold;
+          const pushX = (diffX / distance) * power * 45;
+          const pushY = (diffY / distance) * power * 45;
+
+          gsap.to(wordEl, {
+            x: pushX,
+            y: pushY,
+            scale: 1.08,
+            color: 'var(--accent)',
+            textShadow: '0 0 15px rgba(234, 13, 35, 0.4)',
+            duration: 0.35,
             ease: 'power2.out',
           });
         } else {
-          gsap.to(pillEl, {
+          gsap.to(wordEl, {
             x: 0,
             y: 0,
             scale: 1,
-            borderColor: 'rgba(255, 255, 255, 0.14)',
-            duration: 0.55,
+            color: 'var(--foreground)',
+            textShadow: 'none',
+            duration: 0.7,
             ease: 'power3.out',
           });
         }
       });
+
+      // Parallax effect on Portrait Image
+      if (portraitContainerRef.current) {
+        const moveX = (clientX - window.innerWidth / 2) * 0.015;
+        const moveY = (clientY - window.innerHeight / 2) * 0.015;
+
+        gsap.to(portraitContainerRef.current, {
+          x: moveX,
+          y: moveY,
+          duration: 0.9,
+          ease: 'power2.out',
+        });
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
   return (
     <section
       ref={containerRef}
-      id="about"
-      aria-labelledby="philosophy-heading"
-      className="relative w-full bg-background text-foreground py-20 sm:py-28 px-5 sm:px-8 lg:px-12 border-b border-foreground/10 overflow-hidden"
+      id="philosophy"
+      className="relative w-full bg-background py-16 sm:py-24 md:py-32 flex flex-col justify-center items-center overflow-hidden border-t border-foreground/10"
     >
-      <div className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[520px] h-[520px] bg-accent/6 rounded-full blur-[170px]" />
+      {/* Ambient decorative background glow */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[160px] -z-10" />
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Left: Portrait with Interactive Studio Floating Pills */}
-        <Reveal className="lg:col-span-5 w-full flex justify-center">
-          <div className="relative w-full max-w-[340px] sm:max-w-[400px] aspect-[4/5] flex items-center justify-center">
+      <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 md:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-center z-10">
+        
+        {/* Left Side: Portrait & Floating Words Canvas */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+          className="lg:col-span-6 flex flex-col items-center justify-center w-full"
+        >
+          <div className="relative w-full max-w-[280px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px] aspect-[3/4] flex items-center justify-center select-none">
+            
+            {/* Portrait Image Card */}
             <div
-              ref={portraitRef}
-              className="relative w-[82%] h-[88%] rounded-3xl overflow-hidden border border-foreground/15 bg-surface shadow-[0_28px_70px_rgba(0,0,0,0.5)] transform-gpu"
+              ref={portraitContainerRef}
+              className="relative w-[68%] aspect-[2/3] rounded-2xl overflow-hidden border border-foreground/15 shadow-[0_25px_60px_rgba(0,0,0,0.5)] transform-gpu z-10"
             >
               <Image
-                src={getAssetPath('/philosophy_portrait.jpg')}
-                alt="PROSMACK branding and creative direction team focus"
+                src={getAssetPath("/philosophy_portrait.jpg")}
+                alt="Brand Philosophy Portrait"
                 fill
-                loading="lazy"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                className="object-cover transition-transform duration-700 hover:scale-105"
+                sizes="(max-width: 768px) 80vw, 35vw"
+                priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-accent font-bold block mb-1">
-                  Chennai Studio • Since 2016
-                </span>
-                <p className="text-sm text-white/90 font-medium">
-                  Strategy, creative production and marketing execution under one roof.
-                </p>
-              </div>
+
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
             </div>
 
-            {/* Interactive Desktop Floating Glass Pills */}
-            {floatingWords.map((word, index) => (
+            {/* Original Mobile Floating Text (< 1024px) */}
+            {mobilePhilosophyWords.map((word) => (
+              <div
+                key={word.text}
+                className="lg:hidden absolute font-satoshi font-black text-base sm:text-xl uppercase tracking-tighter text-foreground select-none z-20 whitespace-nowrap drop-shadow-md"
+                style={{
+                  top: word.top,
+                  left: word.left,
+                }}
+              >
+                {word.text}
+              </div>
+            ))}
+
+            {/* PC Desktop Floating Glass Pills (>= 1024px) */}
+            {pcPhilosophyWords.map((word, index) => (
               <div
                 key={word.text}
                 ref={(el) => {
-                  if (el) pillsRef.current[index] = el;
+                  if (el) wordsRef.current[index] = el;
                 }}
-                className={`hidden sm:flex items-center gap-2 absolute px-4 py-2 rounded-full bg-surface/90 backdrop-blur-xl border border-foreground/15 shadow-xl font-satoshi font-bold text-xs uppercase tracking-widest text-foreground select-none z-20 ${word.desktopPos}`}
+                className={`hidden lg:block absolute font-satoshi font-black text-sm lg:text-base uppercase tracking-tight text-foreground bg-surface/90 backdrop-blur-xl px-4 py-2 rounded-full border border-foreground/15 cursor-default select-none shadow-xl transform-gpu z-20 whitespace-nowrap ${word.positionClass}`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-                <span>{word.text}</span>
+                {word.text}
               </div>
             ))}
-          </div>
-        </Reveal>
 
-        {/* Right: Practical Brand Philosophy & About PROSMACK */}
-        <Reveal delay={0.08} className="lg:col-span-7 flex flex-col items-start gap-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-accent/10 border border-accent/25">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
-              Our Point of View &amp; Story
+          </div>
+        </motion.div>
+
+        {/* Right Side: Philosophy Statement */}
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
+          className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left justify-center gap-4 sm:gap-6"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-foreground/10 bg-foreground/[0.03]">
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="text-accent font-satoshi text-xs tracking-[0.25em] uppercase font-bold">
+              Our Belief
             </span>
           </div>
 
-          <h2
-            id="philosophy-heading"
-            className="font-satoshi font-black text-3xl sm:text-4xl md:text-5xl text-foreground tracking-tight leading-[1.1]"
-          >
-            Good branding starts with{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-red-500 to-orange-400">
-              understanding the business.
-            </span>
+          <h2 className="font-satoshi font-black text-3xl xs:text-4xl sm:text-5xl md:text-6xl text-foreground uppercase tracking-tight leading-[1.08]">
+            Attention is the <br className="hidden sm:inline" />
+            <span className="text-accent">New Currency.</span>
           </h2>
 
-          <div className="w-16 h-[2.5px] bg-accent rounded-full" />
+          <div className="w-16 h-[2.5px] bg-accent my-1" />
 
-          <p className="text-base sm:text-lg text-secondary leading-relaxed">
-            Good branding is not just about looking good. It is about knowing what your business stands for,
-            communicating it clearly and making sure the right people remember you. At PROSMACK, every
-            identity, campaign and piece of communication starts with understanding the business behind it.
+          <p className="text-secondary text-sm sm:text-base md:text-lg leading-relaxed max-w-xl font-normal">
+            In an over-saturated digital landscape, noise is abundant but attention is scarce. We don&apos;t just build websites, design brands, or publish content. We build systems that capture attention, validate authority, and scale influence. 
           </p>
 
-          {/* Proper About PROSMACK Glass Card */}
-          <div className="w-full rounded-3xl border border-foreground/15 bg-surface/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col gap-4 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
-            <h3 className="font-satoshi font-black text-xl text-foreground">
-              About PROSMACK
-            </h3>
-            <p className="text-sm sm:text-base text-secondary leading-relaxed">
-              PROSMACK is a Chennai-based branding and marketing agency working with clients since 2016. We
-              bring brand strategy, creative thinking and marketing execution together. Our work spans brand
-              identity, digital marketing, advertising, content and strategic communication. Before we start
-              designing or campaigning, we take time to understand the business, its audience and the problem
-              that needs to be solved.
-            </p>
-            <div className="pt-2">
-              <Magnetic range={40}>
-                <Link
-                  href="/about/"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent/15 border border-accent/35 hover:bg-accent hover:text-white text-xs font-satoshi font-bold uppercase tracking-wider text-accent transition-colors"
-                >
-                  <span>Meet Our Approach &amp; Leadership</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-              </Magnetic>
-            </div>
-          </div>
-        </Reveal>
+          <p className="text-secondary/90 text-xs sm:text-sm md:text-base leading-relaxed max-w-xl font-medium">
+            If your brand isn&apos;t commanding attention, you are invisible. We redefine branding from a passive identity to an active force of market gravity.
+          </p>
+        </motion.div>
+
       </div>
     </section>
   );
 }
+
