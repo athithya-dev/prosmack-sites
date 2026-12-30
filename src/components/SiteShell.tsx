@@ -5,6 +5,7 @@ import SmoothScroll from '@/components/SmoothScroll';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Sections/Footer';
+import { ScrollProgressBar } from '@/components/MotionPrimitives';
 import { captureAttribution } from '@/lib/analytics';
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <CustomCursor />
+      <ScrollProgressBar />
       <SmoothScroll>
         <div
           id="page-wrapper"

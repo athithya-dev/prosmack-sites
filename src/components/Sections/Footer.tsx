@@ -1,17 +1,52 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import gsap from 'gsap';
 import { BUSINESS_INFO, PRIMARY_NAV_ITEMS } from '@/lib/site';
 import { CORE_FIVE_PILLARS } from '@/data/services';
 import { getAssetPath } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
 
 export default function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer || typeof window === 'undefined') return;
+
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canHover || reduced) return;
+
+    const pos = { x: -400, y: -400 };
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = footer.getBoundingClientRect();
+      gsap.to(pos, {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        duration: 0.45,
+        ease: 'power3.out',
+        onUpdate: () => {
+          footer.style.setProperty('--footer-mouse-x', `${pos.x}px`);
+          footer.style.setProperty('--footer-mouse-y', `${pos.y}px`);
+        },
+      });
+    };
+
+    footer.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => footer.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   return (
-    <footer className="relative w-full bg-background text-foreground border-t border-foreground/10 pt-14 pb-10 px-5 sm:px-8 lg:px-12">
-      <div className="max-w-7xl mx-auto w-full flex flex-col gap-12">
+    <footer
+      ref={footerRef}
+      className="relative w-full bg-background text-foreground border-t border-foreground/10 pt-14 pb-8 px-5 sm:px-8 lg:px-12 overflow-hidden"
+    >
+      <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[720px] h-[220px] bg-accent/6 rounded-full blur-[150px]" />
+
+      <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Brand Summary */}
           <div className="lg:col-span-4 flex flex-col gap-4 items-start">
@@ -107,8 +142,38 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Brand Wordmark + Copyright */}
-        <div className="pt-8 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary">
+        {/* Interactive Spotlight "PROSMACK" Wordmark (compact height, zero empty gaps) */}
+        <div
+          aria-hidden="true"
+          className="relative w-full flex justify-center items-center overflow-hidden select-none pt-2 pb-1 border-t border-foreground/10"
+        >
+          <p
+            className="font-satoshi font-black text-5xl sm:text-7xl md:text-[11vw] tracking-tighter uppercase leading-none opacity-25 text-center"
+            style={{
+              WebkitTextStroke: '1.25px var(--color-foreground, currentColor)',
+              color: 'transparent',
+            }}
+          >
+            PROSMACK
+          </p>
+          <div
+            className="hidden md:flex absolute inset-0 justify-center items-center pointer-events-none"
+            style={{
+              clipPath:
+                'circle(180px at var(--footer-mouse-x, -400px) var(--footer-mouse-y, -400px))',
+            }}
+          >
+            <p
+              className="font-satoshi font-black text-5xl sm:text-7xl md:text-[11vw] tracking-tighter uppercase leading-none text-accent text-center"
+              style={{ textShadow: '0 0 48px rgba(234, 13, 35, 0.55)' }}
+            >
+              PROSMACK
+            </p>
+          </div>
+        </div>
+
+        {/* Copyright Row */}
+        <div className="pt-4 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary">
           <span>
             © {new Date().getFullYear()} {BUSINESS_INFO.name}. Branding &amp; Marketing Agency, Chennai.
           </span>

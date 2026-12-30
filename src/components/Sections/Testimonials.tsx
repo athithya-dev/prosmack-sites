@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, ArrowRight, Quote } from 'lucide-react';
 import { getAssetPath, cn } from '@/lib/utils';
+import { Reveal, SpotlightCard } from '@/components/MotionPrimitives';
 
 export interface ClientReview {
   id: string;
@@ -65,6 +67,7 @@ export const PROSMACK_TESTIMONIALS: ClientReview[] = [
 
 export default function Testimonials() {
   const [mobileIndex, setMobileIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const handlePrev = () => {
     setMobileIndex((prev) => (prev - 1 + PROSMACK_TESTIMONIALS.length) % PROSMACK_TESTIMONIALS.length);
@@ -80,100 +83,127 @@ export default function Testimonials() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-heading"
-      className="relative w-full bg-background text-foreground py-16 sm:py-24 md:py-28 px-5 sm:px-8 lg:px-12 border-b border-foreground/10"
+      className="relative w-full bg-background text-foreground py-20 sm:py-28 px-5 sm:px-8 lg:px-12 border-b border-foreground/10 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto w-full flex flex-col gap-10">
-        {/* Heading */}
-        <div className="max-w-2xl flex flex-col gap-3">
-          <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
-            Client Feedback
-          </span>
+      <div className="pointer-events-none absolute bottom-0 right-1/4 w-[480px] h-[300px] bg-accent/6 rounded-full blur-[160px]" />
+
+      <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-12">
+        <Reveal className="max-w-2xl flex flex-col gap-3.5">
+          <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-accent/10 border border-accent/25">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-accent">
+              Client Feedback
+            </span>
+          </div>
           <h2
             id="testimonials-heading"
-            className="font-satoshi font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-foreground"
+            className="font-satoshi font-black text-3xl sm:text-5xl tracking-tight leading-tight text-foreground"
           >
-            What our clients say about working with us.
+            What our clients say{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-red-500 to-orange-400">
+              about working with us.
+            </span>
           </h2>
-        </div>
+        </Reveal>
 
-        {/* Desktop: Clean 2-column grid (no autoplay, scannable, strongest first) */}
+        {/* Desktop: Editorial 2-Column Spotlight Cards (No Autoplay) */}
         <div className="hidden md:grid md:grid-cols-2 gap-6">
-          {PROSMACK_TESTIMONIALS.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-3xl border border-foreground/10 bg-surface p-7 flex flex-col justify-between gap-6"
-            >
-              <div className="flex flex-col gap-5">
-                <div className="flex items-center gap-4">
-                  <img
-                    src={getAssetPath(item.imgSrc)}
-                    alt={`Portrait of ${item.name}`}
-                    loading="lazy"
-                    className="w-14 h-14 rounded-full object-cover border border-foreground/20 shrink-0"
-                  />
-                  <div>
-                    <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
-                      {item.name}
-                    </h3>
-                    <p className="text-xs font-mono text-accent font-semibold">
-                      {item.designation}
-                    </p>
-                    <p className="text-xs text-secondary mt-0.5">{item.association}</p>
+          {PROSMACK_TESTIMONIALS.map((item, idx) => (
+            <Reveal key={item.id} delay={idx * 0.06}>
+              <SpotlightCard className="h-full rounded-3xl border border-foreground/10 bg-surface/95 hover:border-accent/40 p-7 sm:p-8 shadow-xl">
+                <div className="flex flex-col gap-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={getAssetPath(item.imgSrc)}
+                        alt={`Portrait of ${item.name}`}
+                        loading="lazy"
+                        className="w-14 h-14 rounded-full object-cover border-2 border-accent/50 shadow-[0_0_18px_rgba(234,13,35,0.22)] shrink-0"
+                      />
+                      <div>
+                        <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs font-mono text-accent font-semibold">
+                          {item.designation}
+                        </p>
+                        <p className="text-xs text-secondary mt-0.5">{item.association}</p>
+                      </div>
+                    </div>
+
+                    <Quote className="w-7 h-7 text-accent/25 shrink-0" aria-hidden="true" />
                   </div>
+
+                  <blockquote className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+                    &ldquo;{item.quote}&rdquo;
+                  </blockquote>
                 </div>
 
-                <blockquote className="text-sm sm:text-base text-foreground/90 leading-relaxed">
-                  &ldquo;{item.quote}&rdquo;
-                </blockquote>
-              </div>
-
-              <div className="pt-4 border-t border-foreground/10 flex items-center justify-between">
-                <Link
-                  href={item.relatedHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-accent transition-colors"
-                >
-                  <span>Related: {item.relatedLabel}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
+                <div className="pt-5 mt-6 border-t border-foreground/10 flex items-center justify-between">
+                  <Link
+                    href={item.relatedHref}
+                    className="group inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-accent transition-colors"
+                  >
+                    <span>Related: {item.relatedLabel}</span>
+                    <ArrowRight
+                      className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </SpotlightCard>
+            </Reveal>
           ))}
         </div>
 
-        {/* Mobile: Simple User-Controlled Carousel (No Autoplay) */}
+        {/* Mobile: Smooth AnimatePresence Carousel (No Autoplay) */}
         <div className="md:hidden flex flex-col gap-5">
-          <article className="rounded-3xl border border-foreground/10 bg-surface p-6 flex flex-col gap-5">
-            <div className="flex items-center gap-4">
-              <img
-                src={getAssetPath(activeMobileItem.imgSrc)}
-                alt={`Portrait of ${activeMobileItem.name}`}
-                className="w-14 h-14 rounded-full object-cover border border-foreground/20 shrink-0"
-              />
-              <div>
-                <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
-                  {activeMobileItem.name}
-                </h3>
-                <p className="text-xs font-mono text-accent font-semibold">
-                  {activeMobileItem.designation}
-                </p>
-                <p className="text-xs text-secondary mt-0.5">{activeMobileItem.association}</p>
-              </div>
-            </div>
-
-            <blockquote className="text-sm text-foreground/90 leading-relaxed">
-              &ldquo;{activeMobileItem.quote}&rdquo;
-            </blockquote>
-
-            <div className="pt-4 border-t border-foreground/10">
-              <Link
-                href={activeMobileItem.relatedHref}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
+          <div className="overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.article
+                key={activeMobileItem.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                className="rounded-3xl border border-foreground/10 bg-surface p-6 flex flex-col gap-5 shadow-lg"
               >
-                <span>Related: {activeMobileItem.relatedLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src={getAssetPath(activeMobileItem.imgSrc)}
+                      alt={`Portrait of ${activeMobileItem.name}`}
+                      className="w-14 h-14 rounded-full object-cover border-2 border-accent/50 shrink-0"
+                    />
+                    <div>
+                      <h3 className="font-satoshi font-bold text-lg text-foreground leading-snug">
+                        {activeMobileItem.name}
+                      </h3>
+                      <p className="text-xs font-mono text-accent font-semibold">
+                        {activeMobileItem.designation}
+                      </p>
+                      <p className="text-xs text-secondary mt-0.5">{activeMobileItem.association}</p>
+                    </div>
+                  </div>
+                  <Quote className="w-6 h-6 text-accent/25 shrink-0" aria-hidden="true" />
+                </div>
+
+                <blockquote className="text-sm text-foreground/90 leading-relaxed">
+                  &ldquo;{activeMobileItem.quote}&rdquo;
+                </blockquote>
+
+                <div className="pt-4 border-t border-foreground/10">
+                  <Link
+                    href={activeMobileItem.relatedHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
+                  >
+                    <span>Related: {activeMobileItem.relatedLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -184,7 +214,7 @@ export default function Testimonials() {
                   onClick={() => setMobileIndex(index)}
                   aria-label={`View testimonial from ${item.name}`}
                   className={cn(
-                    'h-2 rounded-full transition-all cursor-pointer',
+                    'h-2 rounded-full transition-all duration-300 cursor-pointer',
                     index === mobileIndex ? 'w-6 bg-accent' : 'w-2 bg-foreground/25'
                   )}
                 />
@@ -196,7 +226,7 @@ export default function Testimonials() {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous testimonial"
-                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground cursor-pointer"
+                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground active:scale-90 transition-transform cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -204,7 +234,7 @@ export default function Testimonials() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next testimonial"
-                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground cursor-pointer"
+                className="w-10 h-10 rounded-full border border-foreground/15 bg-surface flex items-center justify-center text-foreground active:scale-90 transition-transform cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
