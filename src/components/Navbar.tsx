@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Magnetic from './Magnetic';
 import { getAssetPath } from '@/lib/utils';
@@ -68,9 +68,22 @@ export default function Navbar() {
           : 'h-16 sm:h-20 bg-transparent'
       }`}
     >
-      <div className="w-full px-5 sm:px-8 md:px-12 flex items-center justify-between relative h-full">
-        {/* Left Spacer */}
-        <div className="w-9 sm:w-10 h-9 sm:h-10 invisible" />
+      <div className="w-full px-4 sm:px-8 md:px-12 flex items-center justify-between relative h-full">
+        {/* Left: WhatsApp Quick Action Button */}
+        <div className="flex items-center justify-start z-20 pointer-events-auto">
+          <Magnetic range={30}>
+            <a
+              href="https://wa.me/918778908047?text=Hi%20ProSmack%20team%2C%20I%20would%20like%20to%20discuss%20a%20project."
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-accent hover:bg-accent/90 text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-lg shadow-accent/25 transition-all duration-300 hover:scale-105 active:scale-95"
+            >
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </a>
+          </Magnetic>
+        </div>
 
         {/* Absolute Centered Logo on ALL Devices */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-auto">
