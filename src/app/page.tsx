@@ -8,6 +8,7 @@ import CustomCursor from '@/components/CustomCursor';
 import Loader from '@/components/Loader';
 import Navbar from '@/components/Navbar';
 import DockNavbar from '@/components/DockNavbar';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import Hero from '@/components/Sections/Hero';
 import ScrollingStatement from '@/components/Sections/ScrollingStatement';
 import Services from '@/components/Sections/Services';
@@ -55,6 +56,7 @@ export default function Home() {
           {/* Navigation */}
           {!isLoading && <Navbar />}
           {!isLoading && <DockNavbar />}
+          {!isLoading && <WhatsAppButton />}
 
           {/* Main Cinematic Sections */}
           <main className="flex-1 w-full flex flex-col gap-12 sm:gap-20 md:gap-28">
