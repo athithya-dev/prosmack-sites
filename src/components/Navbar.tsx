@@ -68,7 +68,10 @@ export default function Navbar() {
           : 'h-16 sm:h-20 bg-transparent'
       }`}
     >
-      <div className="w-full px-4 sm:px-8 md:px-12 flex items-center justify-between relative h-full">
+      <div
+        className="w-full flex items-center justify-between relative h-full"
+        style={{ paddingLeft: 'clamp(16px, 3vw, 48px)', paddingRight: 'clamp(16px, 3vw, 48px)' }}
+      >
         {/* Left: WhatsApp Quick Action Button */}
         <div className="flex items-center justify-start z-20 pointer-events-auto">
           <Magnetic range={30}>
@@ -77,7 +80,8 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
-              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-accent hover:bg-accent/90 text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-lg shadow-accent/25 transition-all duration-300 hover:scale-105 active:scale-95"
+              style={{ paddingLeft: '14px', paddingRight: '14px' }}
+              className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 rounded-full bg-accent hover:bg-accent/90 text-white text-xs font-semibold tracking-wide shadow-lg shadow-accent/25 transition-all duration-300 hover:scale-105 active:scale-95 whitespace-nowrap"
             >
               <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>WhatsApp</span>
